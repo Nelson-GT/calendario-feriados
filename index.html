@@ -16,9 +16,8 @@
                 <div class="checkbox-group">
                     <label><input type="checkbox" value="Public" checked disabled> Nacionales (Public)</label>
                     <label><input type="checkbox" value="Bank"> Bancarios (Bank)</label>
-                    <label><input type="checkbox" value="Observance"> Conmemorativos (Observance)</label>
+                    <label><input type="checkbox" value="Observance"> Conmemorativos</label>
                 </div>
-                <small>Los feriados "Public" siempre están incluidos por defecto.</small>
             </div>
 
             <div class="form-group">
@@ -31,15 +30,14 @@
                 <input type="number" id="business-days" min="1" required>
             </div>
 
-            <button type="submit" id="submit-btn">Calcular Fecha</button>
+            <button type="submit" id="submit-btn">Calcular Fecha Final</button>
         </form>
 
         <div id="loading" class="hidden">Consultando feriados...</div>
 
         <div id="results" class="hidden">
-            <h2>Último día: <span id="final-date-text"></span></h2>
-            <p>Desglose del período:</p>
-            <div id="days-list" class="days-grid"></div>
+            <h2>Último día: <span id="final-date-text" class="highlight"></span></h2>
+            <div id="calendar-container"></div>
         </div>
     </div>
 

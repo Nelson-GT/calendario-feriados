@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Setear el input de fecha a hoy por defecto
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('start-date').value = today;
 });
@@ -10,7 +9,6 @@ document.getElementById('calc-form').addEventListener('submit', async (e) => {
     const startDateInput = document.getElementById('start-date').value;
     const daysToAdd = parseInt(document.getElementById('business-days').value);
     
-    // Obtener los tipos de feriados seleccionados (Public siempre va)
     const selectedTypes = ['Public'];
     document.querySelectorAll('.checkbox-group input:checked').forEach(cb => {
         if (cb.value !== 'Public') selectedTypes.push(cb.value);
@@ -26,17 +24,15 @@ document.getElementById('calc-form').addEventListener('submit', async (e) => {
 
     try {
         const startYear = new Date(startDateInput).getFullYear();
-        // Consumir API para el año de inicio y el año siguiente
         const [holidaysYear1, holidaysYear2] = await Promise.all([
             fetchHolidays(startYear),
             fetchHolidays(startYear + 1)
         ]);
 
         const allHolidays = [...holidaysYear1, ...holidaysYear2];
-        
         calcularPeriodo(startDateInput, daysToAdd, allHolidays, selectedTypes);
     } catch (error) {
-        alert("Hubo un error al obtener los feriados. Intenta nuevamente.");
+        alert("Hubo un error al obtener los feriados.");
         console.error(error);
     } finally {
         submitBtn.disabled = false;
@@ -51,7 +47,6 @@ async function fetchHolidays(year) {
 }
 
 function formatDateString(dateObj) {
-    // Formatea un objeto Date a "YYYY-MM-DD" respetando la zona horaria local
     const y = dateObj.getFullYear();
     const m = String(dateObj.getMonth() + 1).padStart(2, '0');
     const d = String(dateObj.getDate()).padStart(2, '0');
@@ -59,30 +54,31 @@ function formatDateString(dateObj) {
 }
 
 function calcularPeriodo(startDateStr, businessDaysLimit, holidaysData, selectedTypes) {
-    // Ajustar la fecha inicial para que no sufra desfases por la zona horaria
     const [year, month, day] = startDateStr.split('-');
     let currentDate = new Date(year, month - 1, day); 
     
     let businessDaysCount = 0;
     const timeline = [];
 
-    // Bucle hasta alcanzar los días hábiles requeridos
+    // Guardar el día de inicio como referencia
+    timeline.push({ 
+        date: formatDateString(currentDate), 
+        type: 'inicio', 
+        label: 'Inicio', 
+        dayObj: new Date(currentDate) 
+    });
+
     while (businessDaysCount < businessDaysLimit) {
-        currentDate.setDate(currentDate.getDate() + 1); // Avanzar un día
-        
+        currentDate.setDate(currentDate.getDate() + 1);
         const dateStr = formatDateString(currentDate);
         const dayOfWeek = currentDate.getDay();
-        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6; // 0 = Dom, 6 = Sab
+        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6; 
         
-        // Buscar si la fecha actual coincide con algún feriado en la API
         const holidayMatch = holidaysData.find(h => h.date === dateStr);
-        
-        // Verificar si el feriado encontrado coincide con los tipos seleccionados
         let isConsideredHoliday = false;
         let holidayName = "";
 
         if (holidayMatch) {
-            // Un feriado puede tener múltiples "types". Comprobamos si hay intersección.
             const hasMatchingType = holidayMatch.types.some(type => selectedTypes.includes(type));
             if (hasMatchingType) {
                 isConsideredHoliday = true;
@@ -90,38 +86,112 @@ function calcularPeriodo(startDateStr, businessDaysLimit, holidaysData, selected
             }
         }
 
-        // Determinar estado y guardar para el historial visual
         if (isConsideredHoliday) {
-            timeline.push({ date: dateStr, type: 'feriado', label: `Feriado: ${holidayName}` });
+            timeline.push({ date: dateStr, type: 'feriado', label: holidayName, dayObj: new Date(currentDate) });
         } else if (isWeekend) {
-            timeline.push({ date: dateStr, type: 'finde', label: 'Fin de Semana' });
+            timeline.push({ date: dateStr, type: 'finde', label: 'Fin de Semana', dayObj: new Date(currentDate) });
         } else {
             businessDaysCount++;
-            timeline.push({ date: dateStr, type: 'habil', label: `Día Hábil #${businessDaysCount}` });
+            timeline.push({ date: dateStr, type: 'habil', label: `Día #${businessDaysCount}`, dayObj: new Date(currentDate) });
         }
     }
 
-    renderResults(currentDate, timeline);
+    renderCalendarView(currentDate, timeline);
 }
 
-function renderResults(finalDate, timeline) {
+function renderCalendarView(finalDate, timeline) {
     const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     document.getElementById('final-date-text').textContent = finalDate.toLocaleDateString('es-VE', options);
 
-    const daysList = document.getElementById('days-list');
-    daysList.innerHTML = ''; // Limpiar resultados anteriores
+    const container = document.getElementById('calendar-container');
+    container.innerHTML = ''; 
 
-    timeline.forEach(item => {
-        const div = document.createElement('div');
-        div.className = `day-item day-${item.type}`;
+    // Convertir el timeline en un diccionario para búsqueda rápida O(1)
+    const timelineDict = {};
+    timeline.forEach(item => timelineDict[item.date] = item);
+
+    // Encontrar qué meses abarcan las fechas calculadas
+    const startMonthObj = new Date(timeline[0].dayObj.getFullYear(), timeline[0].dayObj.getMonth(), 1);
+    const endMonthObj = new Date(timeline[timeline.length - 1].dayObj.getFullYear(), timeline[timeline.length - 1].dayObj.getMonth(), 1);
+
+    let currentMonthObj = new Date(startMonthObj);
+
+    // Iterar por cada mes involucrado
+    while (currentMonthObj <= endMonthObj) {
+        const year = currentMonthObj.getFullYear();
+        const monthIndex = currentMonthObj.getMonth();
         
-        // Dar formato a la fecha para la lista
-        const [y, m, d] = item.date.split('-');
-        const visualDate = new Date(y, m - 1, d).toLocaleDateString('es-VE');
+        const monthDiv = createMonthCalendar(year, monthIndex, timelineDict);
+        container.appendChild(monthDiv);
 
-        div.innerHTML = `<span>${visualDate}</span> <span>${item.label}</span>`;
-        daysList.appendChild(div);
-    });
+        currentMonthObj.setMonth(currentMonthObj.getMonth() + 1);
+    }
 
     document.getElementById('results').classList.remove('hidden');
+}
+
+function createMonthCalendar(year, monthIndex, timelineDict) {
+    const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    
+    const wrapper = document.createElement('div');
+    wrapper.className = 'month-container';
+
+    // Título del mes
+    const header = document.createElement('h3');
+    header.className = 'month-header';
+    header.textContent = `${monthNames[monthIndex]} ${year}`;
+    wrapper.appendChild(header);
+
+    // Días de la semana (Dom a Sab)
+    const daysHeader = document.createElement('div');
+    daysHeader.className = 'days-header';
+    ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].forEach(d => {
+        const span = document.createElement('span');
+        span.textContent = d;
+        daysHeader.appendChild(span);
+    });
+    wrapper.appendChild(daysHeader);
+
+    // Cuadrícula del calendario
+    const grid = document.createElement('div');
+    grid.className = 'calendar-grid';
+
+    const firstDayOfMonth = new Date(year, monthIndex, 1).getDay(); // 0 (Dom) a 6 (Sab)
+    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+    // Rellenar espacios vacíos antes del día 1
+    for (let i = 0; i < firstDayOfMonth; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'calendar-day empty';
+        grid.appendChild(emptyCell);
+    }
+
+    // Rellenar los días del mes
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayData = timelineDict[dateStr];
+
+        const cell = document.createElement('div');
+        cell.className = 'calendar-day';
+
+        const dayNumber = document.createElement('span');
+        dayNumber.className = 'day-number';
+        dayNumber.textContent = day;
+        cell.appendChild(dayNumber);
+
+        if (dayData) {
+            cell.classList.add(`day-${dayData.type}`);
+            const info = document.createElement('span');
+            info.className = 'day-info';
+            // Mostrar texto cortado si es muy largo
+            info.textContent = dayData.label.length > 15 ? dayData.label.substring(0,12) + '...' : dayData.label;
+            info.title = dayData.label; // Tooltip nativo
+            cell.appendChild(info);
+        }
+
+        grid.appendChild(cell);
+    }
+
+    wrapper.appendChild(grid);
+    return wrapper;
 }
