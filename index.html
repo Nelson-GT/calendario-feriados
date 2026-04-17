@@ -7,38 +7,48 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <h1>Calculadora de Días Hábiles (VE)</h1>
+    <div class="app-layout" id="app-layout">
         
-        <form id="calc-form">
-            <div class="form-group">
-                <label>Tipos de Feriados a considerar:</label>
-                <div class="checkbox-group">
-                    <label><input type="checkbox" value="Public" checked disabled> Nacionales (Public)</label>
-                    <label><input type="checkbox" value="Bank"> Bancarios (Bank)</label>
-                    <label><input type="checkbox" value="Observance"> Conmemorativos</label>
+        <div class="container main-content">
+            <h1>Calculadora de Días Hábiles (VE)</h1>
+            
+            <form id="calc-form">
+                <div class="form-group">
+                    <label>Tipos de Feriados a considerar como no laborables:</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" value="Public" checked disabled> Nacionales (Public)</label>
+                        <label><input type="checkbox" value="Bank"> Bancarios (Bank)</label>
+                        <label><input type="checkbox" value="Observance"> Conmemorativos (Observance)</label>
+                    </div>
                 </div>
+
+                <div class="form-group">
+                    <label for="start-date">Fecha de inicio:</label>
+                    <input type="date" id="start-date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="business-days">Días hábiles a sumar:</label>
+                    <input type="number" id="business-days" min="1" required>
+                </div>
+
+                <button type="submit" id="submit-btn">Calcular Fecha Final</button>
+            </form>
+
+            <div id="loading" class="hidden">Consultando feriados...</div>
+
+            <div id="results" class="hidden">
+                <h2>Último día: <span id="final-date-text" class="highlight"></span></h2>
+                <div id="calendar-container"></div>
             </div>
-
-            <div class="form-group">
-                <label for="start-date">Fecha de inicio:</label>
-                <input type="date" id="start-date" required>
-            </div>
-
-            <div class="form-group">
-                <label for="business-days">Días hábiles a sumar:</label>
-                <input type="number" id="business-days" min="1" required>
-            </div>
-
-            <button type="submit" id="submit-btn">Calcular Fecha Final</button>
-        </form>
-
-        <div id="loading" class="hidden">Consultando feriados...</div>
-
-        <div id="results" class="hidden">
-            <h2>Último día: <span id="final-date-text" class="highlight"></span></h2>
-            <div id="calendar-container"></div>
         </div>
+
+        <aside class="side-card" id="details-card">
+            <button class="close-btn" id="close-card" aria-label="Cerrar panel">&times;</button>
+            <div id="card-content">
+                </div>
+        </aside>
+
     </div>
 
     <script src="app.js"></script>

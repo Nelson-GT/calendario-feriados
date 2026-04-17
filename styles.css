@@ -9,6 +9,7 @@
     --finde-text: #41464b;
     --feriado-bg: #f8d7da;
     --feriado-text: #842029;
+    --evento-color: #ffc107; /* Color para eventos no feriados */
     --primary: #0d6efd;
     --primary-hover: #0b5ed7;
     --neutral-bg: #f8f9fa;
@@ -22,6 +23,24 @@ body {
     justify-content: center;
     padding: 2rem;
     margin: 0;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+/* --- NUEVO LAYOUT FLEX PARA LA TRANSICIÓN --- */
+.app-layout {
+    display: flex;
+    gap: 0;
+    transition: gap 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    max-width: 1100px;
+    width: 100%;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.main-content {
+    flex: 1;
+    max-width: 700px;
 }
 
 .container {
@@ -29,157 +48,133 @@ body {
     padding: 2.5rem;
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-    max-width: 700px;
     width: 100%;
-    transition: all 0.3s ease;
-}
-
-.form-group {
-    margin-bottom: 1.5rem;
-}
-
-label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-}
-
-input[type="date"], input[type="number"] {
-    width: 100%;
-    padding: 0.75rem;
-    border: 2px solid #e9ecef;
-    border-radius: 6px;
     box-sizing: border-box;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.4s ease;
 }
 
-input[type="date"]:focus, input[type="number"]:focus {
-    border-color: var(--primary);
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.2);
+/* --- TARJETA LATERAL (SIDE CARD) --- */
+.side-card {
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+    background: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-sizing: border-box;
+    
+    align-self: flex-start;
+    position: sticky;
+    top: 2rem;
+    max-height: calc(100vh - 4rem);
 }
 
-.checkbox-group {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
+.app-layout.has-sidebar {
+    gap: 1.5rem;
 }
 
-/* Efectos de Hover y Transform solicitados */
-button {
-    background-color: var(--primary);
-    color: white;
+.app-layout.has-sidebar .side-card {
+    width: 320px;
+    opacity: 1;
+    padding: 2rem;
+    overflow-y: auto; /* Agrega una barra de desplazamiento a la tarjeta si el contenido es muy largo */
+}
+
+.close-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
     border: none;
-    padding: 0.85rem 1.5rem;
-    border-radius: 6px;
+    font-size: 1.5rem;
+    color: #6c757d;
     cursor: pointer;
-    font-size: 1rem;
-    font-weight: 600;
-    width: 100%;
-    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, background-color 0.2s;
-}
-
-button:hover {
-    background-color: var(--primary-hover);
-    transform: translateY(-3px); /* Levanta el botón */
-    box-shadow: 0 6px 12px rgba(13, 110, 253, 0.3);
-}
-
-button:active {
-    transform: translateY(0); /* Se hunde al hacer clic */
-}
-
-button:disabled {
-    background-color: #6c757d;
-    transform: none;
+    padding: 0;
+    width: 30px;
+    height: 30px;
     box-shadow: none;
-    cursor: not-allowed;
+    transform: none;
 }
+
+.close-btn:hover {
+    background: none;
+    color: var(--feriado-text);
+    transform: scale(1.1);
+    box-shadow: none;
+}
+
+/* Elementos dentro de la tarjeta lateral */
+#card-content h3 { margin-top: 0; color: var(--primary); text-transform: capitalize;}
+.badge {
+    display: inline-block;
+    padding: 0.35rem 0.65rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+.badge-habil { background-color: var(--habil-border); color: var(--habil-text); }
+.badge-finde { background-color: var(--finde-bg); color: var(--finde-text); }
+.badge-feriado { background-color: var(--feriado-bg); color: var(--feriado-text); }
+
+.event-details {
+    background: var(--neutral-bg);
+    border-left: 4px solid var(--evento-color);
+    padding: 1rem;
+    border-radius: 4px;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+/* --- ESTILOS ANTERIORES Y CALENDARIO --- */
+.form-group { margin-bottom: 1.5rem; }
+label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+input[type="date"], input[type="number"] { width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 6px; box-sizing: border-box; transition: border-color 0.3s ease, box-shadow 0.3s ease; }
+input[type="date"]:focus, input[type="number"]:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.2); }
+.checkbox-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+button[type="submit"] {
+    background-color: var(--primary); color: white; border: none; padding: 0.85rem 1.5rem; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 600; width: 100%; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, background-color 0.2s;
+}
+button[type="submit"]:hover { background-color: var(--primary-hover); transform: translateY(-3px); box-shadow: 0 6px 12px rgba(13, 110, 253, 0.3); }
+button[type="submit"]:active { transform: translateY(0); }
+button[type="submit"]:disabled { background-color: #6c757d; transform: none; box-shadow: none; cursor: not-allowed; }
 
 .hidden { display: none !important; }
+.highlight { color: var(--primary); }
 
-.highlight {
-    color: var(--primary);
-}
+#calendar-container { display: flex; flex-direction: column; gap: 2rem; margin-top: 1.5rem; }
+.month-container { border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden; }
+.month-header { background-color: var(--primary); color: white; text-align: center; padding: 0.5rem; margin: 0; text-transform: capitalize; }
+.days-header { display: grid; grid-template-columns: repeat(7, 1fr); background-color: #e9ecef; text-align: center; font-weight: bold; font-size: 0.85rem; padding: 0.5rem 0; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background-color: #dee2e6; }
+.calendar-day { background-color: white; min-height: 80px; padding: 0.5rem; display: flex; flex-direction: column; transition: transform 0.2s ease, z-index 0.2s, box-shadow 0.2s; cursor: pointer; position: relative;}
 
-/* --- ESTILOS DEL CALENDARIO --- */
-#calendar-container {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-    margin-top: 1.5rem;
-}
+.calendar-day:not(.empty):hover { transform: scale(1.05); z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-radius: 4px; border: 1px solid var(--primary); }
+.calendar-day.active-day { transform: scale(1.05); z-index: 10; box-shadow: 0 0 0 2px var(--primary); border-radius: 4px; }
 
-.month-container {
-    border: 1px solid #dee2e6;
-    border-radius: 8px;
-    overflow: hidden;
-}
+.day-number { font-weight: bold; font-size: 1.1rem; margin-bottom: auto; }
+.day-info { font-size: 0.75rem; text-align: center; padding: 0.2rem; border-radius: 4px; font-weight: 500; }
 
-.month-header {
-    background-color: var(--primary);
-    color: white;
-    text-align: center;
-    padding: 0.5rem;
-    margin: 0;
-    text-transform: capitalize;
-}
-
-.days-header {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    background-color: #e9ecef;
-    text-align: center;
-    font-weight: bold;
-    font-size: 0.85rem;
-    padding: 0.5rem 0;
-}
-
-.calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 1px;
-    background-color: #dee2e6; /* Forma los bordes internos */
-}
-
-.calendar-day {
-    background-color: white;
-    min-height: 80px;
-    padding: 0.5rem;
-    display: flex;
-    flex-direction: column;
-    transition: transform 0.2s ease, z-index 0.2s;
-}
-
-/* Efecto hover sobre cada día del calendario */
-.calendar-day:not(.empty):hover {
-    transform: scale(1.05);
-    z-index: 10;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    border-radius: 4px;
-}
-
-.day-number {
-    font-weight: bold;
-    font-size: 1.1rem;
-    margin-bottom: auto; /* Empuja el resto hacia abajo */
-}
-
-.day-info {
-    font-size: 0.75rem;
-    text-align: center;
-    padding: 0.2rem;
-    border-radius: 4px;
-    font-weight: 500;
-}
-
-.empty { background-color: var(--neutral-bg); }
+.empty { background-color: var(--neutral-bg); cursor: default; }
+.empty:hover { transform: none; box-shadow: none; border: none; }
 
 .day-habil { background-color: var(--habil-bg); }
 .day-habil .day-info { background-color: var(--habil-border); color: var(--habil-text); }
-
 .day-finde { background-color: var(--finde-bg); }
 .day-finde .day-info { color: var(--finde-text); }
-
 .day-feriado { background-color: var(--feriado-bg); }
 .day-feriado .day-info { background-color: #f1aeb5; color: var(--feriado-text); }
+
+/* Indicador de evento no feriado */
+.has-event .day-number::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background-color: var(--evento-color);
+    border-radius: 50%;
+    margin-left: 5px;
+    vertical-align: middle;
+}
